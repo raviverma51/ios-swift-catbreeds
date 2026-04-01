@@ -2,18 +2,44 @@
 import UIKit
 
 class ViewController: UIViewController {
+    
     @IBOutlet var tableView: UITableView!
+    let searchController = UISearchController(searchResultsController: nil)
+    let activItyIndicator: UIActivityIndicatorView = {
+        let indicator = UIActivityIndicatorView(style: .large)
+        indicator.color = .black
+        indicator.hidesWhenStopped = true
+        return indicator
+    }()
     
     let viewModel = ViewModel()
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        self.tableView.dataSource = self
-        self.tableView.delegate = self
-        
-        self.viewModel.catDataDelegate = self
-        self.viewModel.getBreeds()
+        navigationItem.title = "Cat Breeds"
+        navigationController?.navigationBar.prefersLargeTitles = true
+        navigationItem.largeTitleDisplayMode = .always
+        navigationItem.hidesSearchBarWhenScrolling = false
+        view.addSubview(activItyIndicator)
+        tableView.dataSource = self
+        tableView.delegate = self
+        tableView.rowHeight = UITableView.automaticDimension
+        tableView.estimatedRowHeight = 80
+        viewModel.catDataDelegate = self
+        setupSearch()
+        fetcCatBreeds()
+    }
+    
+    private func fetcCatBreeds() {
+        activItyIndicator.startAnimating()
+        viewModel.getBreeds()
+    }
+    
+    func setupSearch() {
+        navigationItem.searchController = searchController
+        searchController.searchResultsUpdater = self
+        searchController.obscuresBackgroundDuringPresentation = false
+        searchController.searchBar.placeholder = "Search Breeds"
     }
 }
 
@@ -21,21 +47,26 @@ class ViewController: UIViewController {
 // MARK: TableView Delegate Methods
 extension ViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return viewModel.catBreeds?.count ?? 0
+        return viewModel.filteredBreeds?.count ?? 0
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        guard let cell = tableView.dequeueReusableCell(withIdentifier: "catBreed") else {
-            return UITableViewCell()
-        }
+        let cell = tableView.dequeueReusableCell(withIdentifier: "catBreed") ?? UITableViewCell(style: .subtitle, reuseIdentifier: "catBreed")
         
-        cell.textLabel?.text = viewModel.catBreeds?[indexPath.row].name
+        if let breed = viewModel.filteredBreeds?[indexPath.row] {
+            cell.textLabel?.text = breed.name
+            cell.textLabel?.font = .boldSystemFont(ofSize: 20)
+            cell.detailTextLabel?.text = breed.description
+            cell.detailTextLabel?.numberOfLines = 0
+            cell.detailTextLabel?.font = .systemFont(ofSize: 12)
+            cell.accessoryType = .disclosureIndicator
+        }
         
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath)  {
-        guard let cat = viewModel.catBreeds?[indexPath.row],
+        guard let cat = viewModel.filteredBreeds?[indexPath.row],
               let catId = cat.id else {
             return
         }
@@ -48,39 +79,45 @@ extension ViewController: UITableViewDataSource, UITableViewDelegate {
 // MARK: Cat Data Model Delegate Methods
 extension ViewController: CatDataDelegate {
     func breedsChangedNotification() {
-        DispatchQueue.main.async {
-            self.tableView.reloadData()
+        DispatchQueue.main.async { [weak self] in
+            self?.activItyIndicator.stopAnimating()
+            self?.tableView.reloadData()
         }
     }
     
     func imageChangedNotification() {
-        DispatchQueue.main.async {
-            guard let row = self.tableView.indexPathForSelectedRow?.row else {
+        DispatchQueue.main.async { [weak self] in
+            guard let row = self?.tableView.indexPathForSelectedRow?.row else {
                 return
             }
             
-            guard let cat = self.viewModel.catBreeds?[row] else {
+            guard let cat = self?.viewModel.filteredBreeds?[row] else {
                 return
             }
-            
-            let alert = UIAlertController(title: cat.name, message: nil, preferredStyle: .alert)
-            let imageView = UIImageView(frame: CGRect(x: 10.0, y: 50.0, width: 225, height: 225))
-            imageView.contentMode = .scaleAspectFit
-            imageView.image = self.viewModel.catImage
-            
-            alert.view.addSubview(imageView)
-            
-            let height = NSLayoutConstraint(item: alert.view!, attribute: .height, relatedBy: .equal, toItem: nil, attribute: .notAnAttribute, multiplier: 1, constant: 320)
-            let width = NSLayoutConstraint(item: alert.view!, attribute: .width, relatedBy: .equal, toItem: nil, attribute: .notAnAttribute, multiplier: 1, constant: 250)
-            
-            alert.view.addConstraint(height)
-            alert.view.addConstraint(width)
-            alert.addAction(UIAlertAction(title: "OK", style: .default, handler: { (action) in
-                alert.dismiss(animated: true, completion: nil)
-                self.tableView.reloadData()
-            }))
+            let detailVC = CatDetailViewController()
+            detailVC.catImageView.image = self?.viewModel.catImage
+            detailVC.catBreed = cat
+            self?.navigationController?.pushViewController(detailVC, animated: true)
+        }
+    }
+    
+    func showError(errorString: String) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+
+            let alert = UIAlertController(title: "Error", message: errorString, preferredStyle: .alert)
+            let okAction = UIAlertAction(title: "OK", style: .default, handler: nil)
+            alert.addAction(okAction)
             
             self.present(alert, animated: true, completion: nil)
         }
+    }
+}
+
+extension ViewController: UISearchResultsUpdating {
+    func updateSearchResults(for searchController: UISearchController) {
+        let searchText = searchController.searchBar.text ?? ""
+        viewModel.updateFilter(searchText: searchText)
+        tableView.reloadData()
     }
 }

@@ -18,6 +18,7 @@
 		3FFC571D2624118B00E6E5AE /* IntuitNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FFC571C2624118B00E6E5AE /* IntuitNetwork.swift */; };
 		3FFC5725262411B900E6E5AE /* CatModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FFC5724262411B900E6E5AE /* CatModels.swift */; };
 		3FFC572D262412DF00E6E5AE /* ViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FFC572C262412DF00E6E5AE /* ViewModel.swift */; };
+		D76649762F7456EA00A7404F /* CatDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76649752F7456EA00A7404F /* CatDetailViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -55,6 +56,7 @@
 		3FFC571C2624118B00E6E5AE /* IntuitNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntuitNetwork.swift; sourceTree = "<group>"; };
 		3FFC5724262411B900E6E5AE /* CatModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatModels.swift; sourceTree = "<group>"; };
 		3FFC572C262412DF00E6E5AE /* ViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModel.swift; sourceTree = "<group>"; };
+		D76649752F7456EA00A7404F /* CatDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatDetailViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -134,6 +136,7 @@
 		3FFC57192624115F00E6E5AE /* User Interface */ = {
 			isa = PBXGroup;
 			children = (
+				D76649702F74568900A7404F /* CatDetailView */,
 				3FFC56E6262410DC00E6E5AE /* AppDelegate.swift */,
 				3FFC56EF262410DC00E6E5AE /* Assets.xcassets */,
 				3FFC56EA262410DC00E6E5AE /* ViewController.swift */,
@@ -159,6 +162,14 @@
 				3FFC5724262411B900E6E5AE /* CatModels.swift */,
 			);
 			path = "Data Models";
+			sourceTree = "<group>";
+		};
+		D76649702F74568900A7404F /* CatDetailView */ = {
+			isa = PBXGroup;
+			children = (
+				D76649752F7456EA00A7404F /* CatDetailViewController.swift */,
+			);
+			path = CatDetailView;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -296,6 +307,7 @@
 				3FFC56E7262410DC00E6E5AE /* AppDelegate.swift in Sources */,
 				3FFC571D2624118B00E6E5AE /* IntuitNetwork.swift in Sources */,
 				3FFC572D262412DF00E6E5AE /* ViewModel.swift in Sources */,
+				D76649762F7456EA00A7404F /* CatDetailViewController.swift in Sources */,
 				3FFC56E9262410DC00E6E5AE /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -473,6 +485,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = GV87Y6S945;
 				INFOPLIST_FILE = "Cat-Demo/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -491,6 +504,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = GV87Y6S945;
 				INFOPLIST_FILE = "Cat-Demo/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

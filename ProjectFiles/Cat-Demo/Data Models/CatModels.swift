@@ -53,6 +53,15 @@ struct CatBreed: Decodable {
     
     let reference_image_id: String? // "k71ULYfRr"
     let image: CatImage?
+    
+    var age: String {
+        return life_span ?? ""
+    }
+    
+    var wikipediaUrl: String? {
+        return wikipedia_url
+    }
+
 }
 
 struct CatDetails: Decodable {

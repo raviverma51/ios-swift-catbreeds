@@ -6,16 +6,26 @@ import UIKit
 protocol CatDataDelegate {
     func breedsChangedNotification()
     func imageChangedNotification()
+    func showError(errorString: String)
 }
 
 /// View model
 class ViewModel {
     var catDataDelegate: CatDataDelegate?
     
+    var filteredBreeds: [CatBreed]?
+    
     /// Array of cat breeds
     var catBreeds: [CatBreed]? {
         didSet {
-            self.catDataDelegate?.breedsChangedNotification()
+            filteredBreeds = catBreeds
+            catDataDelegate?.breedsChangedNotification()
+        }
+    }
+    
+    var error: Error? {
+        didSet {
+            catDataDelegate?.showError(errorString: error?.localizedDescription ?? "Service Unavailable")
         }
     }
     
@@ -28,27 +38,39 @@ class ViewModel {
     
     /// Get the breeds
     func getBreeds() {
-        Network.fetchCatBreeds { (result) in
+        Network.fetchCatBreeds { [weak self] (result) in
             switch result
             {
             case .success(let breeds):
-                self.catBreeds = breeds
+                self?.catBreeds = breeds
                 
             case .failure(let error):
-                print(error)
+                self?.error = error
             }
         }
     }
     
     func getCatImage(breedId: String) {
-        Network.fetchCatImage(breedId: breedId) { (result) in
+        Network.fetchCatImage(breedId: breedId) { [weak self] (result) in
             switch result
             {
             case .success(let image):
-                self.catImage = image
+                self?.catImage = image
                 
             case .failure(let error):
-                print(error)
+                self?.error = error
+            }
+        }
+    }
+    
+    func updateFilter(searchText: String) {
+        guard let catBreeds else { return }
+
+        if searchText.isEmpty {
+            filteredBreeds = catBreeds
+        } else {
+            filteredBreeds = catBreeds.filter {
+                ($0.name ?? "").lowercased().contains(searchText.lowercased())
             }
         }
     }
